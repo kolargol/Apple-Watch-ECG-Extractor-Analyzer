@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+.venv/
+.env
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+
+# Build
+*.egg-info/
+dist/
+build/
+
+# Project specific
+output/
+*.npz
+*.png
+*.csv
+ecg_analysis_prompt.md
+
+# Git
+.git/
+.gitignore
+
+# Docker
+.docker/

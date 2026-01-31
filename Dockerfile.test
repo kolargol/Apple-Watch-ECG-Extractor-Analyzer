@@ -1,0 +1,31 @@
+# Test runner Dockerfile
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libmupdf-dev \
+    mupdf-tools \
+    gcc \
+    g++ \
+    libsndfile1 \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# Copy requirements and install
+COPY requirements-web.txt .
+RUN pip install --no-cache-dir -r requirements-web.txt
+
+# Copy application code for unit tests
+COPY ecg_extractor.py .
+COPY ecg_analyzer.py .
+COPY webapp/ webapp/
+
+# Copy tests
+COPY tests/ tests/
+
+# Run tests
+CMD ["pytest", "tests/", "-v", "--tb=short"]

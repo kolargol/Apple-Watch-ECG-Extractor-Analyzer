@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apple Watch ECG Analyzer</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🫀 Apple Watch ECG Analyzer</h1>
+            <p class="subtitle">Scientific-grade ECG analysis using PhysioNet WFDB algorithms</p>
+        </header>
+
+        <main>
+            <!-- Upload Section -->
+            <section id="upload-section" class="card">
+                <h2>Upload ECG PDF</h2>
+                <p class="info">Upload an ECG PDF exported from the Apple Health app on your iPhone.</p>
+                
+                <div class="upload-area" id="upload-area">
+                    <div class="upload-icon">📄</div>
+                    <p>Drag and drop your ECG PDF here</p>
+                    <p class="small">or</p>
+                    <label for="file-input" class="btn btn-primary">Choose File</label>
+                    <input type="file" id="file-input" accept=".pdf" hidden>
+                </div>
+                
+                <div id="file-info" class="file-info hidden">
+                    <span id="file-name"></span>
+                    <button id="clear-file" class="btn btn-small">✕</button>
+                </div>
+                
+                <button id="analyze-btn" class="btn btn-primary btn-large" disabled>
+                    Analyze ECG
+                </button>
+                
+                <div id="progress" class="progress hidden">
+                    <div class="progress-bar"></div>
+                    <p>Analyzing ECG data...</p>
+                </div>
+                
+                <div id="error-message" class="error hidden"></div>
+            </section>
+
+            <!-- Results Section -->
+            <section id="results-section" class="hidden">
+                <div class="results-header">
+                    <h2>Analysis Results</h2>
+                    <button id="new-analysis" class="btn btn-secondary">New Analysis</button>
+                </div>
+
+                <!-- Patient Info -->
+                <div class="card">
+                    <h3>📋 Recording Information</h3>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <label>Patient</label>
+                            <span id="patient-name">-</span>
+                        </div>
+                        <div class="info-item">
+                            <label>Recording Date</label>
+                            <span id="recording-date">-</span>
+                        </div>
+                        <div class="info-item">
+                            <label>Duration</label>
+                            <span id="duration">-</span>
+                        </div>
+                        <div class="info-item">
+                            <label>Lead</label>
+                            <span id="lead">-</span>
+                        </div>
+                        <div class="info-item">
+                            <label>Sampling Rate</label>
+                            <span id="sampling-rate">-</span>
+                        </div>
+                        <div class="info-item">
+                            <label>Signal Quality</label>
+                            <span id="signal-quality" class="badge">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ECG Visualization -->
+                <div class="card">
+                    <h3>📈 ECG Waveform</h3>
+                    <div class="ecg-image-container">
+                        <img id="ecg-image" src="" alt="ECG Waveform" class="ecg-image">
+                    </div>
+                </div>
+
+                <!-- Heart Rate Analysis -->
+                <div class="card-row">
+                    <div class="card">
+                        <h3>❤️ Heart Rate</h3>
+                        <div class="metric-large">
+                            <span id="heart-rate">-</span>
+                            <span class="unit">BPM</span>
+                        </div>
+                        <div class="metric-comparison">
+                            <span>Device reading: </span>
+                            <span id="device-bpm">-</span> BPM
+                        </div>
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <label>Beats Detected</label>
+                                <span id="num-beats">-</span>
+                            </div>
+                            <div class="info-item">
+                                <label>Device Rhythm</label>
+                                <span id="device-rhythm">-</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3>🔄 Rhythm Analysis</h3>
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <label>Regularity</label>
+                                <span id="rhythm-regularity" class="badge">-</span>
+                            </div>
+                            <div class="info-item">
+                                <label>Premature Beats</label>
+                                <span id="premature-beats">-</span>
+                            </div>
+                        </div>
+                        <p id="rhythm-assessment" class="assessment-text">-</p>
+                    </div>
+                </div>
+
+                <!-- HRV Metrics -->
+                <div class="card">
+                    <h3>📊 Heart Rate Variability (HRV)</h3>
+                    <p class="info">HRV metrics reflect autonomic nervous system activity and cardiac health.</p>
+                    <div class="hrv-grid">
+                        <div class="hrv-metric">
+                            <div class="hrv-value" id="hrv-sdnn">-</div>
+                            <div class="hrv-label">SDNN (ms)</div>
+                            <div class="hrv-desc">Overall HRV</div>
+                        </div>
+                        <div class="hrv-metric">
+                            <div class="hrv-value" id="hrv-rmssd">-</div>
+                            <div class="hrv-label">RMSSD (ms)</div>
+                            <div class="hrv-desc">Parasympathetic</div>
+                        </div>
+                        <div class="hrv-metric">
+                            <div class="hrv-value" id="hrv-pnn50">-</div>
+                            <div class="hrv-label">pNN50 (%)</div>
+                            <div class="hrv-desc">Vagal activity</div>
+                        </div>
+                        <div class="hrv-metric">
+                            <div class="hrv-value" id="hrv-mean-rr">-</div>
+                            <div class="hrv-label">Mean R-R (ms)</div>
+                            <div class="hrv-desc">Average interval</div>
+                        </div>
+                    </div>
+                    <div class="rr-range">
+                        <span>R-R Interval Range: </span>
+                        <span id="rr-min">-</span> - <span id="rr-max">-</span> ms
+                    </div>
+                </div>
+
+                <!-- NeuroKit2 Analysis -->
+                <div class="card" id="neurokit-section" style="display: none;">
+                    <h3>🧠 NeuroKit2 Analysis (Complementary)</h3>
+                    <p class="info">Advanced ECG analysis using NeuroKit2 scientific library.</p>
+                    <div class="hrv-grid">
+                        <div class="hrv-metric">
+                            <div class="hrv-value" id="nk-quality">-</div>
+                            <div class="hrv-label">Signal Quality</div>
+                            <div class="hrv-desc" id="nk-quality-label">-</div>
+                        </div>
+                        <div class="hrv-metric">
+                            <div class="hrv-value" id="nk-rpeaks">-</div>
+                            <div class="hrv-label">R-peaks</div>
+                            <div class="hrv-desc">Detected</div>
+                        </div>
+                        <div class="hrv-metric">
+                            <div class="hrv-value" id="nk-hr">-</div>
+                            <div class="hrv-label">Heart Rate</div>
+                            <div class="hrv-desc" id="nk-hr-range">-</div>
+                        </div>
+                        <div class="hrv-metric">
+                            <div class="hrv-value" id="nk-pwaves">-</div>
+                            <div class="hrv-label">P-waves</div>
+                            <div class="hrv-desc">Detected</div>
+                        </div>
+                    </div>
+                    <div id="nk-freq-domain" style="display: none; margin-top: 1rem;">
+                        <h4 style="margin-bottom: 0.5rem;">HRV Frequency Domain</h4>
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <label>LF Power</label>
+                                <span id="nk-lf">-</span> ms²
+                            </div>
+                            <div class="info-item">
+                                <label>HF Power</label>
+                                <span id="nk-hf">-</span> ms²
+                            </div>
+                            <div class="info-item">
+                                <label>LF/HF Ratio</label>
+                                <span id="nk-lf-hf">-</span>
+                            </div>
+                            <div class="info-item">
+                                <label>VLF Power</label>
+                                <span id="nk-vlf">-</span> ms²
+                            </div>
+                        </div>
+                    </div>
+                    <p id="nk-summary" class="assessment-text" style="margin-top: 1rem;">-</p>
+                </div>
+
+                <!-- R-R Intervals Chart -->
+                <div class="card">
+                    <h3>📉 R-R Intervals</h3>
+                    <div class="rr-chart" id="rr-chart"></div>
+                </div>
+
+                <!-- Clinical Summary -->
+                <div class="card clinical-summary">
+                    <h3>🏥 Clinical Summary</h3>
+                    <div class="findings">
+                        <h4>Findings</h4>
+                        <ul id="clinical-flags"></ul>
+                    </div>
+                    <div class="recommendations">
+                        <h4>Recommendations</h4>
+                        <ul id="recommendations"></ul>
+                    </div>
+                </div>
+
+                <!-- Downloads -->
+                <div class="card">
+                    <h3>📥 Download Files</h3>
+                    <div class="download-grid">
+                        <a id="download-report" class="btn btn-download" download>
+                            📄 Report (TXT)
+                        </a>
+                        <a id="download-csv" class="btn btn-download" download>
+                            📊 Data (CSV)
+                        </a>
+                        <a id="download-json" class="btn btn-download" download>
+                            🔧 Full Data (JSON)
+                        </a>
+                        <a id="download-png" class="btn btn-download" download>
+                            🖼️ ECG Image (PNG)
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Disclaimer -->
+                <div class="disclaimer">
+                    <h4>⚠️ Disclaimer</h4>
+                    <p>
+                        This analysis is from a single-lead (Lead I) consumer device recording and is 
+                        intended for <strong>educational and research purposes only</strong>. It should 
+                        NOT be used as a substitute for professional medical advice, diagnosis, or treatment. 
+                        Always consult a qualified healthcare provider for interpretation of ECG findings.
+                    </p>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>Powered by <a href="https://physionet.org/about/software/wfdb/" target="_blank">PhysioNet WFDB</a></p>
+            <p class="small">Analysis engine: WFDB + Scientific Python Stack</p>
+        </footer>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

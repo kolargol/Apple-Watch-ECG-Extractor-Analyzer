@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  ecg-analyzer:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - UPLOAD_DIR=/app/uploads
+    volumes:
+      - ecg-uploads:/app/uploads
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  # Test service for running tests in Docker
+  tests:
+    build:
+      context: .
+      dockerfile: Dockerfile.test
+    volumes:
+      - ./tests:/app/tests:ro
+      - ./ecg.pdf:/app/ecg.pdf:ro
+    depends_on:
+      ecg-analyzer:
+        condition: service_healthy
+    environment:
+      - TEST_API_URL=http://ecg-analyzer:8000
+    profiles:
+      - test
+
+volumes:
+  ecg-uploads:
